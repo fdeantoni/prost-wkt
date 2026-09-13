@@ -27,6 +27,7 @@ vendored-protox = ["protox"]
 # Schema support for the well-known types; see the README.
 schemars = ["dep:schemars"]
 utoipa = ["dep:utoipa"]
+rkyv = ["dep:rkyv"]
 
 [dependencies]
 prost-wkt.workspace = true
@@ -39,6 +40,7 @@ schemars = { version = "1.2.0", optional = true }
 # utoipa's default `macros` feature is load-bearing: utoipa 5.5 does not compile with
 # `default-features = false` (its builder code references macros-gated modules).
 utoipa = { version = "5", optional = true }
+rkyv = { version = "0.8.18", optional = true }
 
 [dev-dependencies]
 regex = "1"

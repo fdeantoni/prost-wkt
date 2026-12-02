@@ -70,14 +70,14 @@ fn gen_trait_impl(rust_file: &mut File, package_name: &str, message_name: &str, 
                 fn type_url(&self) -> &'static str {
                     #type_url
                 }
-                fn new_instance(&self, data: Vec<u8>) -> ::std::result::Result<Box<dyn ::prost_wkt::MessageSerde>, ::prost::DecodeError> {
+                fn new_instance(&self, data: ::prost::alloc::vec::Vec<u8>) -> ::core::result::Result<::prost::alloc::boxed::Box<dyn ::prost_wkt::MessageSerde>, ::prost::DecodeError> {
                     let mut target = Self::default();
                     ::prost::Message::merge(&mut target, data.as_slice())?;
-                    let erased: ::std::boxed::Box<dyn ::prost_wkt::MessageSerde> = ::std::boxed::Box::new(target);
+                    let erased: ::prost::alloc::boxed::Box<dyn ::prost_wkt::MessageSerde> = ::prost::alloc::boxed::Box::new(target);
                     Ok(erased)
                 }
-                fn try_encoded(&self) -> ::std::result::Result<::std::vec::Vec<u8>, ::prost::EncodeError> {
-                    let mut buf = ::std::vec::Vec::with_capacity(::prost::Message::encoded_len(self));
+                fn try_encoded(&self) -> ::core::result::Result<::prost::alloc::vec::Vec<u8>, ::prost::EncodeError> {
+                    let mut buf = ::prost::alloc::vec::Vec::with_capacity(::prost::Message::encoded_len(self));
                     ::prost::Message::encode(self, &mut buf)?;
                     Ok(buf)
                 }
@@ -88,7 +88,7 @@ fn gen_trait_impl(rust_file: &mut File, package_name: &str, message_name: &str, 
                     type_url: #type_url,
                     decoder: |buf: &[u8]| {
                         let msg: #type_name = ::prost::Message::decode(buf)?;
-                        Ok(::std::boxed::Box::new(msg))
+                        Ok(::prost::alloc::boxed::Box::new(msg))
                     }
                 }
             }
@@ -97,8 +97,8 @@ fn gen_trait_impl(rust_file: &mut File, package_name: &str, message_name: &str, 
                 const PACKAGE: &'static str = #package_name;
                 const NAME: &'static str = #message_name;
 
-                fn type_url() -> String {
-                    #type_url.to_string()
+                fn type_url() -> ::prost::alloc::string::String {
+                    ::prost::alloc::string::String::from(#type_url)
                 }
             }
         };

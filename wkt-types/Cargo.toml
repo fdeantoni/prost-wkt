@@ -21,7 +21,7 @@ features = ["schemars", "utoipa"]
 
 [features]
 default = ["std"]
-std = []
+std = ["prost/std", "serde/std", "serde_json/std", "chrono/std"]
 vendored-protoc = ["protobuf-src"]
 vendored-protox = ["protox"]
 # Schema support for the well-known types; see the README.

@@ -12,9 +12,5 @@ rust-version.workspace = true
 
 [dependencies]
 prost.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-serde_derive.workspace = true
-chrono.workspace = true
 inventory = "0.3.21"
 typetag = "0.2.21"

@@ -180,8 +180,7 @@ impl fmt::Display for TimestampError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for TimestampError {}
+impl core::error::Error for TimestampError {}
 
 #[cfg(feature = "std")]
 impl TryFrom<Timestamp> for std::time::SystemTime {
@@ -319,9 +318,9 @@ pub(crate) const TIMESTAMP_EXAMPLES: [&str; 2] = ["2025-04-11T12:00:00Z", "2025-
 #[cfg(feature = "schemars")]
 mod schemars_impl {
     use super::{Timestamp, TIMESTAMP_DESCRIPTION, TIMESTAMP_EXAMPLES};
+    use alloc::borrow::Cow;
     use schemars::generate::SchemaGenerator;
     use schemars::{json_schema, JsonSchema, Schema};
-    use std::borrow::Cow;
 
     impl JsonSchema for Timestamp {
         fn schema_name() -> Cow<'static, str> {
@@ -345,7 +344,7 @@ mod schemars_impl {
 #[cfg(feature = "utoipa")]
 mod utoipa_impl {
     use super::{Timestamp, TIMESTAMP_DESCRIPTION, TIMESTAMP_EXAMPLES};
-    use std::borrow::Cow;
+    use alloc::borrow::Cow;
     use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
     use utoipa::openapi::{RefOr, Schema};
     use utoipa::{PartialSchema, ToSchema};

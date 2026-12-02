@@ -160,8 +160,7 @@ impl fmt::Display for DurationError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for DurationError {}
+impl core::error::Error for DurationError {}
 
 impl FromStr for Duration {
     type Err = DurationError;
@@ -289,9 +288,9 @@ pub(crate) const DURATION_EXAMPLES: [&str; 3] = ["1.500000000s", "-1.500000000s"
 #[cfg(feature = "schemars")]
 mod schemars_impl {
     use super::{Duration, DURATION_DESCRIPTION, DURATION_EXAMPLES, DURATION_PATTERN};
+    use alloc::borrow::Cow;
     use schemars::generate::SchemaGenerator;
     use schemars::{json_schema, JsonSchema, Schema};
-    use std::borrow::Cow;
 
     impl JsonSchema for Duration {
         fn schema_name() -> Cow<'static, str> {
@@ -316,7 +315,7 @@ mod schemars_impl {
 #[cfg(feature = "utoipa")]
 mod utoipa_impl {
     use super::{Duration, DURATION_DESCRIPTION, DURATION_EXAMPLES, DURATION_PATTERN};
-    use std::borrow::Cow;
+    use alloc::borrow::Cow;
     use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
     use utoipa::openapi::{RefOr, Schema};
     use utoipa::{PartialSchema, ToSchema};

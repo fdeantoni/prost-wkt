@@ -41,3 +41,27 @@ jobs:
       # feature-gated impls and their tests are compiled on every run.
       - name: execute test (schema features)
         run: cargo test -p prost-wkt-types --features schemars,utoipa
+
+  no_std:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust:
+          - stable
+          - 1.85
+        target:
+          - thumbv7em-none-eabi
+          - wasm32-unknown-unknown
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install toolchain (${{ matrix.rust }}, ${{ matrix.target }})
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          targets: ${{ matrix.target }}
+
+      # vendored-protox runs on the host, so no protoc is needed.
+      - name: check without std
+        run: cargo check -p prost-wkt-types --no-default-features --features vendored-protox --target ${{ matrix.target }}

@@ -2,7 +2,7 @@ use prost::{DecodeError, EncodeError, Message, Name};
 use prost_wkt::*;
 use prost_wkt_types::*;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 #[derive(Clone, PartialEq, ::prost::Message, Serialize, Deserialize)]
 #[prost(package = "any.test")]
@@ -75,7 +75,7 @@ fn create_struct() -> Value {
     let string: Value = Value::from(String::from("Hello"));
     let list = vec![Value::null(), Value::from(100.0)];
     let pb_list: Value = Value::from(list);
-    let mut map: HashMap<String, Value> = HashMap::new();
+    let mut map: BTreeMap<String, Value> = BTreeMap::new();
     map.insert(String::from("number"), number);
     map.insert(String::from("null"), null);
     map.insert(String::from("string"), string);

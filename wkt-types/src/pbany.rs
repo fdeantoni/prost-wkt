@@ -6,7 +6,12 @@ include!(concat!(env!("OUT_DIR"), "/pbany/google.protobuf.rs"));
 
 use prost::{DecodeError, EncodeError, Message, Name};
 
-use std::borrow::Cow;
+use alloc::borrow::Cow;
+use alloc::boxed::Box;
+use alloc::format;
+use alloc::string::ToString;
+use alloc::vec::Vec;
+use core::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AnyError {
@@ -24,14 +29,14 @@ impl AnyError {
     }
 }
 
-impl std::error::Error for AnyError {
+impl core::error::Error for AnyError {
     fn description(&self) -> &str {
         &self.description
     }
 }
 
-impl std::fmt::Display for AnyError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for AnyError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("failed to convert Value: ")?;
         f.write_str(&self.description)
     }
@@ -188,7 +193,7 @@ pub(crate) const ANY_DESCRIPTION: &str = "Represents a dynamically typed protoco
 /// Example documents covering both serialized shapes of an [`Any`].
 #[cfg(any(feature = "schemars", feature = "utoipa"))]
 pub(crate) fn any_examples() -> Vec<serde_json::Value> {
-    vec![
+    alloc::vec![
         serde_json::json!({ "@type": "type.googleapis.com/my.package.Foo", "name": "hello" }),
         serde_json::json!({ "@type": "type.googleapis.com/google.protobuf.Duration", "value": "1.500000000s" }),
     ]
@@ -197,9 +202,9 @@ pub(crate) fn any_examples() -> Vec<serde_json::Value> {
 #[cfg(feature = "schemars")]
 mod schemars_impl {
     use super::{any_examples, Any, ANY_DESCRIPTION};
+    use alloc::borrow::Cow;
     use schemars::generate::SchemaGenerator;
     use schemars::{json_schema, JsonSchema, Schema};
-    use std::borrow::Cow;
 
     impl JsonSchema for Any {
         fn schema_name() -> Cow<'static, str> {
@@ -230,7 +235,7 @@ mod schemars_impl {
 #[cfg(feature = "utoipa")]
 mod utoipa_impl {
     use super::{any_examples, Any, ANY_DESCRIPTION};
-    use std::borrow::Cow;
+    use alloc::borrow::Cow;
     use utoipa::openapi::schema::{AdditionalProperties, ObjectBuilder, SchemaType, Type};
     use utoipa::openapi::{RefOr, Schema};
     use utoipa::{PartialSchema, ToSchema};

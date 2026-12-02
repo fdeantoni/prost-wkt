@@ -1,9 +1,12 @@
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 
-use std::borrow::Cow;
-use std::convert::TryFrom;
-use std::fmt;
+use alloc::borrow::Cow;
+use alloc::collections::BTreeMap;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::convert::TryFrom;
+use core::fmt;
 
 include!(concat!(env!("OUT_DIR"), "/pbstruct/google.protobuf.rs"));
 
@@ -23,14 +26,14 @@ impl ValueError {
     }
 }
 
-impl std::error::Error for ValueError {
+impl core::error::Error for ValueError {
     fn description(&self) -> &str {
         &self.description
     }
 }
 
-impl std::fmt::Display for ValueError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for ValueError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("failed to convert Value: ")?;
         f.write_str(&self.description)
     }
@@ -50,10 +53,10 @@ impl Value {
     pub fn bool(b: bool) -> Self {
         Value::from(b)
     }
-    pub fn pb_struct(m: std::collections::HashMap<std::string::String, Value>) -> Self {
+    pub fn pb_struct(m: BTreeMap<String, Value>) -> Self {
         Value::from(m)
     }
-    pub fn pb_list(l: std::vec::Vec<Value>) -> Self {
+    pub fn pb_list(l: Vec<Value>) -> Self {
         Value::from(l)
     }
 }
@@ -133,31 +136,31 @@ impl TryFrom<Value> for bool {
     }
 }
 
-impl From<std::collections::HashMap<std::string::String, Value>> for Value {
-    fn from(fields: std::collections::HashMap<String, Value>) -> Self {
+impl From<BTreeMap<String, Value>> for Value {
+    fn from(fields: BTreeMap<String, Value>) -> Self {
         let s = Struct { fields };
         let kind = Some(value::Kind::StructValue(s));
         Value { kind }
     }
 }
 
-impl TryFrom<Value> for std::collections::HashMap<std::string::String, Value> {
+impl TryFrom<Value> for BTreeMap<String, Value> {
     type Error = ValueError;
 
     fn try_from(value: Value) -> Result<Self, Self::Error> {
         match value.kind {
             Some(value::Kind::StructValue(s)) => Ok(s.fields),
             Some(_other) => Err(ValueError::new(
-                "Cannot convert to HashMap<String, Value> because this is not a StructValue.",
+                "Cannot convert to BTreeMap<String, Value> because this is not a StructValue.",
             )),
             _ => Err(ValueError::new(
-                "Conversion to HashMap<String, Value> failed because value is empty!",
+                "Conversion to BTreeMap<String, Value> failed because value is empty!",
             )),
         }
     }
 }
 
-impl From<std::vec::Vec<Value>> for Value {
+impl From<Vec<Value>> for Value {
     fn from(values: Vec<Value>) -> Self {
         let v = ListValue { values };
         let kind = Some(value::Kind::ListValue(v));
@@ -165,7 +168,7 @@ impl From<std::vec::Vec<Value>> for Value {
     }
 }
 
-impl TryFrom<Value> for std::vec::Vec<Value> {
+impl TryFrom<Value> for Vec<Value> {
     type Error = ValueError;
 
     fn try_from(value: Value) -> Result<Self, Self::Error> {
@@ -265,7 +268,7 @@ impl<'de> Visitor<'de> for StructVisitor {
     where
         A: MapAccess<'de>,
     {
-        let mut fields: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
+        let mut fields: BTreeMap<String, Value> = BTreeMap::new();
         while let Some((key, value)) = map.next_entry::<String, Value>()? {
             fields.insert(key, value);
         }
@@ -379,7 +382,6 @@ impl<'de> Deserialize<'de> for Value {
 #[cfg(test)]
 mod tests {
     use crate::pbstruct::*;
-    use std::collections::HashMap;
 
     #[test]
     fn conversion_test() {
@@ -392,7 +394,7 @@ mod tests {
         let list = vec![Value::null(), Value::from(100.0)];
         let pb_list: Value = Value::from(list);
         println!("List: {pb_list:?}");
-        let mut map: HashMap<String, Value> = HashMap::new();
+        let mut map: BTreeMap<String, Value> = BTreeMap::new();
         map.insert(String::from("some_number"), number);
         map.insert(String::from("a_null_value"), null);
         map.insert(String::from("string"), string);

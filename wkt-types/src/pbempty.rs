@@ -15,9 +15,9 @@ pub(crate) const EMPTY_DESCRIPTION: &str = "Represents an empty message";
 #[cfg(feature = "schemars")]
 mod schemars_impl {
     use super::{Empty, EMPTY_DESCRIPTION};
+    use alloc::borrow::Cow;
     use schemars::generate::SchemaGenerator;
     use schemars::{json_schema, JsonSchema, Schema};
-    use std::borrow::Cow;
 
     impl JsonSchema for Empty {
         fn schema_name() -> Cow<'static, str> {
@@ -40,7 +40,7 @@ mod schemars_impl {
 #[cfg(feature = "utoipa")]
 mod utoipa_impl {
     use super::{Empty, EMPTY_DESCRIPTION};
-    use std::borrow::Cow;
+    use alloc::borrow::Cow;
     use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
     use utoipa::openapi::{RefOr, Schema};
     use utoipa::{PartialSchema, ToSchema};

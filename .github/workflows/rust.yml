@@ -41,3 +41,6 @@ jobs:
       # feature-gated impls and their tests are compiled on every run.
       - name: execute test (schema features)
         run: cargo test -p prost-wkt-types --features schemars,utoipa
+
+      - name: execute test (without Chrono)
+        run: cargo test -p prost-wkt-types --no-default-features --features std,schemars,utoipa

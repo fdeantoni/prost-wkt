@@ -10,8 +10,10 @@ use core::convert::TryFrom;
 use core::str::FromStr;
 use core::time;
 use core::*;
+#[cfg(feature = "chrono")]
 use std::convert::TryInto;
 
+#[cfg(feature = "chrono")]
 use chrono::prelude::*;
 
 use serde::de::{self, Deserialize, Deserializer, Visitor};
@@ -30,6 +32,7 @@ const NANOS_MAX: i32 = NANOS_PER_SECOND - 1;
 mod tests {
 
     use crate::pbtime::*;
+    #[cfg(feature = "chrono")]
     use chrono::{DateTime, Utc};
 
     #[test]
@@ -69,6 +72,7 @@ mod tests {
         assert_eq!(duration, back);
     }
 
+    #[cfg(feature = "chrono")]
     #[test]
     fn invalid_timestamp_test() {
         let ts = Timestamp {
@@ -80,6 +84,7 @@ mod tests {
         println!("{datetime_utc:?}");
     }
 
+    #[cfg(feature = "chrono")]
     #[test]
     fn test_duration_conversion_pb_to_chrono() {
         let duration = Duration {
@@ -95,6 +100,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "chrono")]
     #[test]
     fn test_duration_conversion_chrono_to_pb() {
         let chrono_duration = chrono::Duration::try_seconds(10).expect("seconds")

@@ -176,6 +176,7 @@ impl FromStr for Duration {
 ////////////////////////////////////////////////////////////////////////////////
 
 /// Converts proto duration to chrono's Duration
+#[cfg(feature = "chrono")]
 impl From<Duration> for chrono::Duration {
     fn from(val: Duration) -> Self {
         let mut value = val;
@@ -192,6 +193,7 @@ impl From<Duration> for chrono::Duration {
 }
 
 /// Converts chrono Duration to proto duration
+#[cfg(feature = "chrono")]
 impl From<chrono::Duration> for Duration {
     fn from(val: chrono::Duration) -> Self {
         Duration {

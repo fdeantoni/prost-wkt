@@ -229,6 +229,7 @@ impl fmt::Display for Timestamp {
 ////////////////////////////////////////////////////////////////////////////////
 
 /// Converts chrono's `NaiveDateTime` to `Timestamp`..
+#[cfg(feature = "chrono")]
 impl From<NaiveDateTime> for Timestamp {
     fn from(dt: NaiveDateTime) -> Self {
         Timestamp {
@@ -239,6 +240,7 @@ impl From<NaiveDateTime> for Timestamp {
 }
 
 /// Converts chrono's `DateTime<UTtc>` to `Timestamp`
+#[cfg(feature = "chrono")]
 impl From<DateTime<Utc>> for Timestamp {
     fn from(dt: DateTime<Utc>) -> Self {
         Timestamp {
@@ -249,6 +251,7 @@ impl From<DateTime<Utc>> for Timestamp {
 }
 
 /// Converts proto timestamp to chrono's DateTime<Utc>
+#[cfg(feature = "chrono")]
 impl From<Timestamp> for DateTime<Utc> {
     fn from(val: Timestamp) -> Self {
         let mut value = val;
@@ -267,13 +270,20 @@ impl Serialize for Timestamp {
     where
         S: Serializer,
     {
-        let mut ts = Timestamp {
-            seconds: self.seconds,
-            nanos: self.nanos,
-        };
-        ts.normalize();
-        let dt: DateTime<Utc> = ts.try_into().map_err(serde::ser::Error::custom)?;
-        serializer.serialize_str(format!("{dt:?}").as_str())
+        #[cfg(feature = "chrono")]
+        {
+            let mut ts = Timestamp {
+                seconds: self.seconds,
+                nanos: self.nanos,
+            };
+            ts.normalize();
+            let dt: DateTime<Utc> = ts.try_into().map_err(serde::ser::Error::custom)?;
+            serializer.serialize_str(format!("{dt:?}").as_str())
+        }
+        #[cfg(not(feature = "chrono"))]
+        {
+            serializer.collect_str(self)
+        }
     }
 }
 
@@ -295,13 +305,20 @@ impl<'de> Deserialize<'de> for Timestamp {
             where
                 E: de::Error,
             {
-                let utc: DateTime<Utc> = chrono::DateTime::from_str(value).map_err(|err| {
-                    serde::de::Error::custom(format!(
-                        "Failed to parse {value} as datetime: {err:?}"
-                    ))
-                })?;
-                let ts = Timestamp::from(utc);
-                Ok(ts)
+                #[cfg(feature = "chrono")]
+                {
+                    let utc: DateTime<Utc> = chrono::DateTime::from_str(value).map_err(|err| {
+                        serde::de::Error::custom(format!(
+                            "Failed to parse {value} as datetime: {err:?}"
+                        ))
+                    })?;
+                    let ts = Timestamp::from(utc);
+                    Ok(ts)
+                }
+                #[cfg(not(feature = "chrono"))]
+                {
+                    value.parse().map_err(serde::de::Error::custom)
+                }
             }
         }
         deserializer.deserialize_str(TimestampVisitor)

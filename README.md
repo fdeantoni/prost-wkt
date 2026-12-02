@@ -159,6 +159,30 @@ and that it can be deserialized as well.
 
 See the `example` sub-project for a fully functioning example.
 
+## Chrono compatibility
+
+`prost-wkt-types` enables its `chrono` feature by default. It provides the
+Chrono conversion implementations and preserves the existing timestamp JSON
+serialization and parsing behavior.
+
+This feature split is intended for the next incompatible release, 0.8. Existing
+users of `default-features = false` must enable `chrono` explicitly to retain
+Chrono conversions and the previous timestamp JSON behavior.
+
+To use the well-known types without Chrono, disable default features:
+
+```toml
+prost-wkt-types = { version = "0.8", default-features = false, features = ["std"] }
+```
+
+Without `chrono`, timestamp JSON uses `Timestamp`'s existing `Display` and
+`FromStr` implementations, whose accepted inputs differ from Chrono's. The parser
+also accepts date-only and timezone-less strings, rejects the unknown offset
+`-00:00`, and maps leap seconds to the preceding second; it does not preserve
+Chrono's leap-second nanoseconds. Formatting normalizes timestamps and emits 0,
+3, 6, or 9 fractional digits. Chrono conversion implementations require the
+`chrono` feature.
+
 ## Schemars ##
 This crate is compatible with [schemars](https://github.com/GREsau/schemars) if the feature `schemars` is enabled:
 

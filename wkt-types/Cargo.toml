@@ -6,6 +6,9 @@ edition.workspace = true
 # Overrides the workspace Apache-2.0: this crate redistributes the BSD-3-Clause
 # schemas under proto/google/protobuf/.
 license = "Apache-2.0 AND BSD-3-Clause"
+# Only the Apache-2.0 text ships as a file; the BSD-3-Clause text sits in the
+# header of every vendored schema under proto/google/protobuf/.
+license-file.workspace = true
 repository.workspace = true
 description.workspace = true
 readme.workspace = true

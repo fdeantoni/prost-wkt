@@ -34,6 +34,7 @@ fn build(dir: &Path, proto: &str) {
 
     prost_build
         .compile_well_known_types()
+        .btree_map([".google.protobuf.Struct.fields"])
         .type_attribute(
             "google.protobuf.Empty",
             "#[derive(serde_derive::Serialize, serde_derive::Deserialize)]",

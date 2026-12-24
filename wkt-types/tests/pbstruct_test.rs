@@ -1,5 +1,5 @@
 use prost_wkt_types::*;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 fn create_struct() -> Value {
     let number: Value = Value::from(10.0);
@@ -7,7 +7,7 @@ fn create_struct() -> Value {
     let string: Value = Value::from(String::from("Hello"));
     let list = vec![Value::null(), Value::from(100.0)];
     let pb_list: Value = Value::from(list);
-    let mut map: HashMap<String, Value> = HashMap::new();
+    let mut map: BTreeMap<String, Value> = BTreeMap::new();
     map.insert(String::from("number"), number);
     map.insert(String::from("null"), null);
     map.insert(String::from("some_string"), string);
@@ -27,7 +27,7 @@ fn test_serde() {
 
 #[test]
 fn test_flatten_struct() {
-    let mut fields: HashMap<String, Value> = HashMap::new();
+    let mut fields: BTreeMap<String, Value> = BTreeMap::new();
     fields.insert("test".to_string(), create_struct());
     let strct = Struct {
         fields: fields.clone(),
@@ -56,4 +56,33 @@ fn test_flatten_list() {
     println!("{string}");
 
     assert_eq!(string_list, string);
+}
+
+#[test]
+fn test_json_encoding_sorts_struct_keys() {
+    let json = r#"{"b":{"d":true,"c":null},"a":[1,"x",null,{"e":false}]}"#;
+    let sorted = r#"{"a":[1.0,"x",null,{"e":false}],"b":{"c":null,"d":true}}"#;
+
+    let value: Value = serde_json::from_str(json).expect("Value");
+    assert_eq!(serde_json::to_string(&value).expect("Value json"), sorted);
+
+    let strct: Struct = serde_json::from_str(json).expect("Struct");
+    assert_eq!(serde_json::to_string(&strct).expect("Struct json"), sorted);
+}
+
+#[test]
+fn test_json_encoding_timestamp() {
+    let timestamp: Timestamp =
+        serde_json::from_str(r#""2026-12-02T10:00:00.5Z""#).expect("Timestamp");
+    assert_eq!(
+        timestamp,
+        Timestamp {
+            seconds: 1_796_205_600,
+            nanos: 500_000_000,
+        }
+    );
+    assert_eq!(
+        serde_json::to_string(&timestamp).expect("Timestamp json"),
+        r#""2026-12-02T10:00:00.500Z""#
+    );
 }

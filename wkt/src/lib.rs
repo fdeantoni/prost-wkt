@@ -1,10 +1,17 @@
+#![no_std]
+
+extern crate alloc;
+
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 pub use inventory;
 
 pub use typetag;
 
 /// Trait to support serialization and deserialization of `prost` messages.
 #[typetag::serde(tag = "@type")]
-pub trait MessageSerde: prost::Message + std::any::Any {
+pub trait MessageSerde: prost::Message + core::any::Any {
     /// message name as in proto file
     fn message_name(&self) -> &'static str;
     /// package name as in proto file
@@ -17,13 +24,13 @@ pub trait MessageSerde: prost::Message + std::any::Any {
     fn try_encoded(&self) -> Result<Vec<u8>, prost::EncodeError>;
 }
 
-/// The implementation here is a direct copy of the `impl dyn` of [`std::any::Any`]!
+/// The implementation here is a direct copy of the `impl dyn` of [`core::any::Any`]!
 impl dyn MessageSerde {
     /// Returns `true` if the inner type is the same as `T`.
     #[inline]
     pub fn is<T: MessageSerde>(&self) -> bool {
         // Get `TypeId` of the type this function is instantiated with.
-        let t = std::any::TypeId::of::<T>();
+        let t = core::any::TypeId::of::<T>();
 
         // Get `TypeId` of the type in the trait object (`self`).
         let concrete = self.type_id();

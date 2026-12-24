@@ -1,4 +1,9 @@
 //! `prost-wkt` adds helper methods to deal with protobuf well known types.
+//!
+//! The crate is `no_std` with `alloc` when its default `std` feature is off.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
 
 mod pbtime;
 pub use crate::pbtime::*;

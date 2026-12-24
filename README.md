@@ -184,6 +184,11 @@ Known limitations:
 * If any crate in your dependency graph enables utoipa's `chrono`, `time` or `jiff` feature, utoipa's derive treats fields whose type is *named* `Duration` or `Timestamp` as chrono-style primitives and bypasses these impls. Add a `#[schema(value_type = ...)]` override on the affected field in that case.
 * `#[utoipa::path]` only registers schemas referenced from request bodies and responses. A type used only through `IntoParams` (query or path parameters) must be added to `components(schemas(...))` explicitly.
 
+## no_std ##
+`prost-wkt` and `prost-wkt-types` build without `std`, on `core` and `alloc` alone, when the default `std` feature of `prost-wkt-types` is turned off with `default-features = false`. The `std` feature adds the `SystemTime` conversions of `Timestamp` and enables `std` in `prost`, `serde`, `serde_json` and `chrono`. The target needs atomic compare-and-swap, which `typetag` uses.
+
+`Any` finds the message types it can unpack through [inventory](https://github.com/dtolnay/inventory), whose registrations run as static constructors. On a bare-metal target whose startup code does not run them, `Any::try_unpack` finds no type and `Any` serializes in its raw `@type` and `value` form.
+
 ## Known Problems ##
 
 ### oneOf types ###
